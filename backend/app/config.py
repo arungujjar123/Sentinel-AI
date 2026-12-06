@@ -82,7 +82,7 @@ class Settings(BaseSettings):
     groq_small_model: str = "openai/gpt-oss-20b"
     groq_large_model: str = "openai/gpt-oss-120b"
     gemini_small_model: str = "gemini-2.5-flash-lite"
-    gemini_large_model: str = "gemini-2.5-flash"
+    gemini_large_model: str = "gemini-3.5-flash-lite"
 
     # ── Logging ────────────────────────────────────────────────────────
     log_level: str = "INFO"

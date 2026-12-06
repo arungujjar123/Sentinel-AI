@@ -96,7 +96,7 @@ def _convert_to_gemini_format(messages: list[dict]) -> tuple[str, list[dict]]:
     return system_prompt, contents
 
 async def call_gemini(
-    messages: list[dict], max_tokens: int, temperature: float, model: str = "gemini-2.5-flash",
+    messages: list[dict], max_tokens: int, temperature: float, model: str = "gemini-3.5-flash-lite",
 ) -> dict:
     """Call a Gemini model (free tier). Returns normalized response dict."""
     if not settings.gemini_api_key:

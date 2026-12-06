@@ -152,7 +152,7 @@ flowchart TD
 
         RecordFail --> GeminiCB{"Gemini circuit<br/>CLOSED / HALF_OPEN?"}
 
-        GeminiCB -->|yes| GeminiCall["Call Gemini<br/>2.5-flash-lite or 2.5-flash"]
+        GeminiCB -->|yes| GeminiCall["Call Gemini<br/>2.5-flash-lite or 3.5-flash-lite"]
 
         GeminiCB -->|no - OPEN| AllDown["503 - all providers unavailable"]
 
@@ -301,7 +301,7 @@ flowchart TD
 | Primary database | PostgreSQL (asyncpg driver) | Concurrent writes from the API process and Celery worker process require a real multi-writer database |
 | Vector search | pgvector (HNSW index) | Stores embeddings as a native Postgres column type and answers nearest-neighbor queries with an index instead of a client-side scan |
 | Embedding model | sentence-transformers — `all-MiniLM-L6-v2` | 384-dim, CPU-friendly, normalized embeddings suitable for cosine similarity; loaded once per process (optionally warmed at startup) |
-| LLM providers | Groq (`openai/gpt-oss-20b`), Gemini (`gemini-2.5-flash`) | Free-tier-friendly, OpenAI-compatible (Groq) and REST (Gemini) APIs used as primary/fallback pair |
+| LLM providers | Groq (`openai/gpt-oss-20b`), Gemini (`gemini-3.5-flash-lite`) | Free-tier-friendly, OpenAI-compatible (Groq) and REST (Gemini) APIs used as primary/fallback pair |
 | Frontend | Next.js 14 (App Router) + Recharts | Single dashboard page polling the gateway's own observability endpoints; no separate backend-for-frontend |
 | Containerization | Docker + Docker Compose | `backend` and `frontend` each ship their own Dockerfile; see setup notes below on what compose does and doesn't start |
 
@@ -352,6 +352,10 @@ Returns HTTP 200 with `"status": "healthy"` once Postgres, Redis, and the provid
 Then open `http://localhost:3000` for the dashboard, and confirm the worker status badge shows `LIVE`.
 
 To view logs or stop everything: `docker-compose logs -f` / `docker-compose down`.
+
+**Windows + WSL: `localhost:8000` resets the connection.** If a WSL distro also listens on port 8000, `wslrelay.exe` claims `[::1]:8000`, so `localhost` (which resolves to IPv6 first) reaches WSL instead of the backend container. Use `http://127.0.0.1:8000` instead, or move the backend with `BACKEND_HOST_PORT` in a root `.env`. The dashboard isn't affected — it reaches the backend over the compose network.
+
+None of the services set a restart policy, so after Docker Desktop restarts, run `docker-compose up -d` again.
 
 ### The dashboard never sees an API key
 
@@ -744,7 +748,7 @@ Set in `backend/.env` (see `backend/.env.example`).
 | `ROUTING_ENABLED` | No | `true` | Route requests that don't name a model by predicted difficulty |
 | `ROUTER_THRESHOLD` | No | trained value | Probability threshold for the large model (lower = more large-model traffic, higher quality and cost) |
 | `GROQ_SMALL_MODEL` / `GROQ_LARGE_MODEL` | No | `openai/gpt-oss-20b` / `openai/gpt-oss-120b` | Groq model per tier |
-| `GEMINI_SMALL_MODEL` / `GEMINI_LARGE_MODEL` | No | `gemini-2.5-flash-lite` / `gemini-2.5-flash` | Gemini fallback model per tier |
+| `GEMINI_SMALL_MODEL` / `GEMINI_LARGE_MODEL` | No | `gemini-2.5-flash-lite` / `gemini-3.5-flash-lite` | Gemini fallback model per tier |
 | `LOG_STAGE_TIMINGS` | No | `false` | If `true`, logs per-stage timing breakdowns (`cache_check_ms`, `groq_ms`, `gemini_ms`, ...) for each `/v1/chat` call |
 
 See `backend/.env.example` for the full list, including the API key cache TTL, default per-key rate limit, circuit-breaker webhook config, and health-check timeouts — every one of them now lives in `Settings` (`app/config.py`) rather than being hardcoded in a service file.

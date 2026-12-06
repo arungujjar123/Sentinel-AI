@@ -222,7 +222,7 @@ def mock_providers(monkeypatch):
             raise _failure()
         return _response("groq", model)
 
-    async def fake_call_gemini(messages, max_tokens, temperature, model="gemini-2.5-flash"):
+    async def fake_call_gemini(messages, max_tokens, temperature, model="gemini-3.5-flash-lite"):
         calls["gemini"] += 1
         sent["gemini"].append({"messages": messages, "model": model})
         if state["gemini"] == "fail":
